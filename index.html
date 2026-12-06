@@ -9,7 +9,9 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
 <style>
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
 
 body {
   margin: 0;
@@ -39,7 +41,6 @@ h1 {
 .subtitle {
   text-align: center;
   color: #68758a;
-  line-height: 1.6;
 }
 
 label {
@@ -62,21 +63,25 @@ button {
   margin-top: 20px;
   background: #174b91;
   color: white;
-  border: 0;
+  border: none;
   border-radius: 7px;
   font-size: 16px;
   font-weight: bold;
   cursor: pointer;
 }
 
-button:hover { background: #10366b; }
+button:hover {
+  background: #10366b;
+}
 
 .error {
   color: #c62828;
   text-align: center;
 }
 
-#admin, #viewer, #result { display: none; }
+#admin, #viewer, #result {
+  display: none;
+}
 
 #qrcode {
   display: flex;
@@ -90,19 +95,19 @@ button:hover { background: #10366b; }
   text-align: center;
 }
 
-.copy-button { background: #26734d; }
+.copy-button {
+  background: #26734d;
+}
 
-.verification-link {
-  display: block;
-  margin-top: 25px;
-  padding: 17px;
-  background: #f0f5fc;
-  border: 1px solid #d5e0ef;
-  border-radius: 8px;
+#viewer {
   text-align: center;
-  color: #174b91;
+}
+
+#viewLink {
+  color: #0645ad;
+  text-decoration: underline;
   overflow-wrap: anywhere;
-  font-weight: bold;
+  font-size: 16px;
   line-height: 1.6;
 }
 
@@ -121,192 +126,316 @@ button:hover { background: #10366b; }
 
   <!-- ADMIN LOGIN -->
   <div class="card" id="login">
+
     <h1>Admin Login</h1>
-    <p class="subtitle">Document Verification System</p>
+
+    <p class="subtitle">
+      Document Verification System
+    </p>
 
     <label>Admin Password</label>
-    <input type="password" id="password"
-           placeholder="Enter your password">
 
-    <button onclick="loginAdmin()">Login</button>
+    <input
+      type="password"
+      id="password"
+      placeholder="Enter your password"
+    >
+
+    <button onclick="loginAdmin()">
+      Login
+    </button>
+
     <p class="error" id="loginError"></p>
+
   </div>
+
 
   <!-- ADMIN DASHBOARD -->
   <div class="card" id="admin">
+
     <h1>Document Verification</h1>
-    <p class="subtitle">Create Your Verification QR Code</p>
 
-    <label>Verification Title</label>
-    <input id="title" placeholder="Document Verification">
+    <p class="subtitle">
+      Create Your Verification QR Code
+    </p>
 
-    <label>Custom URL (Image or PDF Link)</label>
-    <input id="documentUrl" type="url"
-           placeholder="https://example.com/document.pdf">
+    <label>Custom Document URL (Image or PDF)</label>
 
-    <button onclick="generateQR()">Generate QR Code</button>
+    <input
+      id="documentUrl"
+      type="url"
+      placeholder="Paste your document URL here"
+    >
+
+    <button onclick="generateQR()">
+      Generate QR Code
+    </button>
 
     <p class="error" id="error"></p>
 
     <div id="result">
-      <h3 style="text-align:center;">Your QR Code</h3>
+
+      <h3 style="text-align:center;">
+        Your QR Code
+      </h3>
 
       <div id="qrcode"></div>
 
       <p style="text-align:center;">
-        Scan this QR code to view your document link.
+        Scan this QR Code to view your document link.
       </p>
 
       <p><b>Verification Link:</b></p>
+
       <p id="generatedLink"></p>
 
-      <button class="copy-button" onclick="copyLink()">
+      <button
+        class="copy-button"
+        onclick="copyLink()"
+      >
         Copy Verification Link
       </button>
+
     </div>
 
-    <button onclick="logoutAdmin()"
-            style="background:#777;">
+    <button
+      onclick="logoutAdmin()"
+      style="background:#777;"
+    >
       Logout
     </button>
+
   </div>
+
 
   <!-- PUBLIC VERIFICATION PAGE -->
   <div class="card" id="viewer">
-    <h1 id="viewTitle">Document Verification</h1>
 
-    <p class="subtitle">
-      Click the link below to view the document.
-    </p>
+    <a
+      id="viewLink"
+      target="_blank"
+      rel="noopener noreferrer"
+    ></a>
 
-    <a id="viewLink" class="verification-link"
-       target="_blank" rel="noopener noreferrer">
-    </a>
-
-    <p class="footer">Document Verification System</p>
   </div>
 
 </div>
 
+
 <script>
+
+// ADMIN PASSWORD
 const ADMIN_PASSWORD = "Savirne";
 
+
+// LOGIN
 function loginAdmin() {
-  const password = document.getElementById("password").value;
+
+  const password =
+    document.getElementById("password").value;
 
   if (password === ADMIN_PASSWORD) {
+
     sessionStorage.setItem("adminLoggedIn", "yes");
+
     showAdmin();
+
   } else {
+
     document.getElementById("loginError").textContent =
       "Incorrect password. Please try again.";
+
   }
+
 }
 
+
+// SHOW ADMIN DASHBOARD
 function showAdmin() {
+
   document.getElementById("login").style.display = "none";
+
   document.getElementById("viewer").style.display = "none";
+
   document.getElementById("admin").style.display = "block";
+
 }
 
+
+// LOGOUT
 function logoutAdmin() {
+
   sessionStorage.removeItem("adminLoggedIn");
+
   location.reload();
+
 }
 
+
+// GENERATE QR CODE
 function generateQR() {
-  const title = document.getElementById("title").value.trim();
-  const documentUrl = document.getElementById("documentUrl").value.trim();
-  const error = document.getElementById("error");
+
+  const documentUrl =
+    document.getElementById("documentUrl").value.trim();
+
+  const error =
+    document.getElementById("error");
 
   error.textContent = "";
 
   if (!documentUrl) {
-    error.textContent = "Please enter your document URL.";
+
+    error.textContent =
+      "Please enter your document URL.";
+
     return;
+
   }
 
   let url;
 
   try {
+
     url = new URL(documentUrl);
 
     if (!["http:", "https:"].includes(url.protocol)) {
+
       throw new Error("Invalid URL");
+
     }
+
   } catch {
-    error.textContent = "Please enter a valid URL.";
+
+    error.textContent =
+      "Please enter a valid document URL.";
+
     return;
+
   }
 
-  const verificationURL = new URL(window.location.href);
+
+  const verificationURL =
+    new URL(window.location.href);
+
   verificationURL.search = "";
-  verificationURL.searchParams.set("url", url.href);
+
   verificationURL.searchParams.set(
-    "title",
-    title || "Document Verification"
+    "url",
+    url.href
   );
 
-  document.getElementById("result").style.display = "block";
+
+  document.getElementById("result").style.display =
+    "block";
 
   document.getElementById("generatedLink").textContent =
     verificationURL.href;
 
-  const qr = document.getElementById("qrcode");
+
+  const qr =
+    document.getElementById("qrcode");
+
   qr.innerHTML = "";
 
+
   new QRCode(qr, {
+
     text: verificationURL.href,
-    width: 200,
-    height: 200,
+
+    width: 220,
+
+    height: 220,
+
     correctLevel: QRCode.CorrectLevel.H
+
   });
+
 }
 
+
+// COPY VERIFICATION LINK
 function copyLink() {
-  const link = document.getElementById("generatedLink").textContent;
+
+  const link =
+    document.getElementById("generatedLink").textContent;
 
   navigator.clipboard.writeText(link).then(() => {
+
     alert("Verification link copied!");
+
   }).catch(() => {
+
     alert("Please copy the link manually.");
+
   });
+
 }
 
+
+// SHOW PUBLIC VERIFICATION PAGE
 function showVerification() {
-  const params = new URLSearchParams(window.location.search);
-  const documentUrl = params.get("url");
-  const title = params.get("title");
 
-  if (!documentUrl) {
-    if (sessionStorage.getItem("adminLoggedIn") === "yes") {
-      showAdmin();
+  const params =
+    new URLSearchParams(window.location.search);
+
+  const documentUrl =
+    params.get("url");
+
+
+  // PUBLIC PAGE
+  if (documentUrl) {
+
+    try {
+
+      const url = new URL(documentUrl);
+
+      if (!["http:", "https:"].includes(url.protocol)) {
+        return;
+      }
+
+      document.getElementById("login").style.display =
+        "none";
+
+      document.getElementById("admin").style.display =
+        "none";
+
+      document.getElementById("viewer").style.display =
+        "block";
+
+
+      const link =
+        document.getElementById("viewLink");
+
+      link.href = url.href;
+
+      link.textContent = url.href;
+
+    } catch {
+
+      return;
+
     }
+
     return;
+
   }
 
-  try {
-    const url = new URL(documentUrl);
 
-    if (!["http:", "https:"].includes(url.protocol)) return;
+  // ADMIN PAGE
+  if (
+    sessionStorage.getItem("adminLoggedIn") === "yes"
+  ) {
 
-    document.getElementById("login").style.display = "none";
-    document.getElementById("admin").style.display = "none";
-    document.getElementById("viewer").style.display = "block";
+    showAdmin();
 
-    document.getElementById("viewTitle").textContent =
-      title || "Document Verification";
-
-    const link = document.getElementById("viewLink");
-    link.href = url.href;
-    link.textContent = url.href;
-
-  } catch {
-    document.getElementById("viewer").style.display = "none";
   }
+
 }
 
+
+// START
 showVerification();
+
 </script>
 
 </body>
