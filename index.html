@@ -2,122 +2,162 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Document Verification System</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document Verification System</title>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
-<style>
-* {
-  box-sizing: border-box;
-}
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+    }
 
-body {
-  margin: 0;
-  padding: 20px;
-  font-family: Arial, sans-serif;
-  background: #f3f6fb;
-  color: #202b3c;
-}
+    body {
+      background: #f3f5f9;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
 
-.container {
-  max-width: 600px;
-  margin: 45px auto;
-}
+    .container {
+      width: 100%;
+      max-width: 520px;
+    }
 
-.card {
-  background: white;
-  padding: 30px;
-  border-radius: 14px;
-  box-shadow: 0 5px 25px rgba(0,0,0,0.07);
-}
+    .card {
+      background: #ffffff;
+      padding: 35px;
+      border-radius: 14px;
+      box-shadow: 0 5px 25px rgba(0,0,0,0.08);
+      text-align: center;
+    }
 
-h1 {
-  text-align: center;
-  color: #173c72;
-}
+    h2 {
+      color: #172b4d;
+      margin-bottom: 10px;
+    }
 
-.subtitle {
-  text-align: center;
-  color: #68758a;
-}
+    .subtitle {
+      color: #777;
+      font-size: 14px;
+      margin-bottom: 28px;
+    }
 
-label {
-  display: block;
-  font-weight: bold;
-  margin: 20px 0 8px;
-}
+    input {
+      width: 100%;
+      padding: 14px;
+      border: 1px solid #d5dbe5;
+      border-radius: 7px;
+      margin-bottom: 15px;
+      font-size: 15px;
+      outline: none;
+    }
 
-input {
-  width: 100%;
-  padding: 13px;
-  border: 1px solid #ccd5e1;
-  border-radius: 7px;
-  font-size: 15px;
-}
+    input:focus {
+      border-color: #2457a7;
+    }
 
-button {
-  width: 100%;
-  padding: 14px;
-  margin-top: 20px;
-  background: #174b91;
-  color: white;
-  border: none;
-  border-radius: 7px;
-  font-size: 16px;
-  font-weight: bold;
-  cursor: pointer;
-}
+    button {
+      width: 100%;
+      padding: 14px;
+      background: #2457a7;
+      color: white;
+      border: none;
+      border-radius: 7px;
+      font-size: 15px;
+      cursor: pointer;
+      margin-top: 5px;
+    }
 
-button:hover {
-  background: #10366b;
-}
+    button:hover {
+      background: #17427f;
+    }
 
-.error {
-  color: #c62828;
-  text-align: center;
-}
+    .secondary-btn {
+      background: #16804a;
+      margin-top: 12px;
+    }
 
-#admin, #viewer, #result {
-  display: none;
-}
+    .secondary-btn:hover {
+      background: #11663a;
+    }
 
-#qrcode {
-  display: flex;
-  justify-content: center;
-  margin: 25px 0;
-}
+    .logout-btn {
+      background: #d9534f;
+      margin-top: 25px;
+    }
 
-#generatedLink {
-  overflow-wrap: anywhere;
-  font-size: 13px;
-  text-align: center;
-}
+    .logout-btn:hover {
+      background: #bd3834;
+    }
 
-.copy-button {
-  background: #26734d;
-}
+    #adminDashboard,
+    #qrResult,
+    #verificationPage {
+      display: none;
+    }
 
-#viewer {
-  text-align: center;
-}
+    #qrcode {
+      display: flex;
+      justify-content: center;
+      margin: 25px 0;
+    }
 
-#viewLink {
-  color: #0645ad;
-  text-decoration: underline;
-  overflow-wrap: anywhere;
-  font-size: 16px;
-  line-height: 1.6;
-}
+    #qrcode img,
+    #qrcode canvas {
+      max-width: 100%;
+    }
 
-.footer {
-  text-align: center;
-  color: #8792a2;
-  font-size: 12px;
-  margin-top: 30px;
-}
-</style>
+    .custom-address {
+      background: #f1f5fb;
+      padding: 15px;
+      border-radius: 7px;
+      margin-top: 15px;
+      word-break: break-all;
+      color: #17427f;
+      font-size: 15px;
+      font-weight: bold;
+    }
+
+    .section-label {
+      color: #555;
+      font-size: 14px;
+      margin-top: 20px;
+    }
+
+    #verificationPage {
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      text-align: center;
+      box-shadow: 0 5px 25px rgba(0,0,0,0.08);
+    }
+
+    #viewLink {
+      color: #2457a7;
+      font-size: 17px;
+      text-decoration: underline;
+      word-break: break-all;
+    }
+
+    .error {
+      color: #d9534f;
+      font-size: 14px;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 480px) {
+      .card {
+        padding: 25px 20px;
+      }
+    }
+  </style>
 </head>
 
 <body>
@@ -125,316 +165,203 @@ button:hover {
 <div class="container">
 
   <!-- ADMIN LOGIN -->
-  <div class="card" id="login">
-
-    <h1>Admin Login</h1>
-
-    <p class="subtitle">
-      Document Verification System
-    </p>
-
-    <label>Admin Password</label>
+  <div class="card" id="loginCard">
+    <h2>Admin Login</h2>
+    <p class="subtitle">Document Verification System</p>
 
     <input
       type="password"
       id="password"
-      placeholder="Enter your password"
+      placeholder="Enter Admin Password"
     >
 
-    <button onclick="loginAdmin()">
-      Login
-    </button>
+    <button onclick="loginAdmin()">Login</button>
 
     <p class="error" id="loginError"></p>
-
   </div>
 
-
   <!-- ADMIN DASHBOARD -->
-  <div class="card" id="admin">
-
-    <h1>Document Verification</h1>
-
-    <p class="subtitle">
-      Create Your Verification QR Code
-    </p>
-
-    <label>Custom Document URL (Image or PDF)</label>
+  <div class="card" id="adminDashboard">
+    <h2>Document Verification</h2>
+    <p class="subtitle">Create Your Verification QR Code</p>
 
     <input
-      id="documentUrl"
       type="url"
-      placeholder="Paste your document URL here"
+      id="documentUrl"
+      placeholder="Enter Custom Document URL"
     >
 
-    <button onclick="generateQR()">
-      Generate QR Code
-    </button>
+    <button onclick="generateQR()">Generate QR Code</button>
 
-    <p class="error" id="error"></p>
+    <div id="qrResult">
 
-    <div id="result">
-
-      <h3 style="text-align:center;">
-        Your QR Code
-      </h3>
+      <p class="section-label">Your QR Code</p>
 
       <div id="qrcode"></div>
 
-      <p style="text-align:center;">
-        Scan this QR Code to view your document link.
-      </p>
+      <p class="section-label">Custom Verification Address</p>
 
-      <p><b>Verification Link:</b></p>
+      <div class="custom-address" id="generatedLink"></div>
 
-      <p id="generatedLink"></p>
-
-      <button
-        class="copy-button"
-        onclick="copyLink()"
-      >
-        Copy Verification Link
+      <button class="secondary-btn" onclick="copyCustomAddress()">
+        Copy Custom Address
       </button>
 
     </div>
 
-    <button
-      onclick="logoutAdmin()"
-      style="background:#777;"
-    >
-      Logout
-    </button>
-
+    <button class="logout-btn" onclick="logoutAdmin()">Logout</button>
   </div>
 
-
   <!-- PUBLIC VERIFICATION PAGE -->
-  <div class="card" id="viewer">
-
-    <a
-      id="viewLink"
-      target="_blank"
-      rel="noopener noreferrer"
-    ></a>
-
+  <div id="verificationPage">
+    <a id="viewLink" target="_blank" rel="noopener noreferrer"></a>
   </div>
 
 </div>
 
-
 <script>
 
-// ADMIN PASSWORD
-const ADMIN_PASSWORD = "Savirne";
+  const ADMIN_PASSWORD = "Savirne";
 
+  // ADMIN LOGIN
+  function loginAdmin() {
+    const password = document.getElementById("password").value;
 
-// LOGIN
-function loginAdmin() {
-
-  const password =
-    document.getElementById("password").value;
-
-  if (password === ADMIN_PASSWORD) {
-
-    sessionStorage.setItem("adminLoggedIn", "yes");
-
-    showAdmin();
-
-  } else {
-
-    document.getElementById("loginError").textContent =
-      "Incorrect password. Please try again.";
-
+    if (password === ADMIN_PASSWORD) {
+      sessionStorage.setItem("adminLoggedIn", "true");
+      showAdmin();
+    } else {
+      document.getElementById("loginError").textContent =
+        "Incorrect password. Please try again.";
+    }
   }
 
-}
-
-
-// SHOW ADMIN DASHBOARD
-function showAdmin() {
-
-  document.getElementById("login").style.display = "none";
-
-  document.getElementById("viewer").style.display = "none";
-
-  document.getElementById("admin").style.display = "block";
-
-}
-
-
-// LOGOUT
-function logoutAdmin() {
-
-  sessionStorage.removeItem("adminLoggedIn");
-
-  location.reload();
-
-}
-
-
-// GENERATE QR CODE
-function generateQR() {
-
-  const documentUrl =
-    document.getElementById("documentUrl").value.trim();
-
-  const error =
-    document.getElementById("error");
-
-  error.textContent = "";
-
-  if (!documentUrl) {
-
-    error.textContent =
-      "Please enter your document URL.";
-
-    return;
-
+  // SHOW ADMIN DASHBOARD
+  function showAdmin() {
+    document.getElementById("loginCard").style.display = "none";
+    document.getElementById("verificationPage").style.display = "none";
+    document.getElementById("adminDashboard").style.display = "block";
   }
 
-  let url;
+  // LOGOUT
+  function logoutAdmin() {
+    sessionStorage.removeItem("adminLoggedIn");
+    location.reload();
+  }
 
-  try {
+  // DISPLAY ADDRESS WITHOUT HTTPS
+  function getDisplayAddress(url) {
+    return url.host + url.pathname + url.search + url.hash;
+  }
 
-    url = new URL(documentUrl);
+  // GENERATE QR CODE
+  function generateQR() {
+    const input = document.getElementById("documentUrl").value.trim();
 
-    if (!["http:", "https:"].includes(url.protocol)) {
-
-      throw new Error("Invalid URL");
-
+    if (!input) {
+      alert("Please enter a document URL.");
+      return;
     }
 
-  } catch {
-
-    error.textContent =
-      "Please enter a valid document URL.";
-
-    return;
-
-  }
-
-
-  const verificationURL =
-    new URL(window.location.href);
-
-  verificationURL.search = "";
-
-  verificationURL.searchParams.set(
-    "url",
-    url.href
-  );
-
-
-  document.getElementById("result").style.display =
-    "block";
-
-  document.getElementById("generatedLink").textContent =
-    verificationURL.href;
-
-
-  const qr =
-    document.getElementById("qrcode");
-
-  qr.innerHTML = "";
-
-
-  new QRCode(qr, {
-
-    text: verificationURL.href,
-
-    width: 220,
-
-    height: 220,
-
-    correctLevel: QRCode.CorrectLevel.H
-
-  });
-
-}
-
-
-// COPY VERIFICATION LINK
-function copyLink() {
-
-  const link =
-    document.getElementById("generatedLink").textContent;
-
-  navigator.clipboard.writeText(link).then(() => {
-
-    alert("Verification link copied!");
-
-  }).catch(() => {
-
-    alert("Please copy the link manually.");
-
-  });
-
-}
-
-
-// SHOW PUBLIC VERIFICATION PAGE
-function showVerification() {
-
-  const params =
-    new URLSearchParams(window.location.search);
-
-  const documentUrl =
-    params.get("url");
-
-
-  // PUBLIC PAGE
-  if (documentUrl) {
+    let url;
 
     try {
+      url = new URL(input);
 
-      const url = new URL(documentUrl);
-
-      if (!["http:", "https:"].includes(url.protocol)) {
-        return;
+      if (url.protocol !== "https:" && url.protocol !== "http:") {
+        throw new Error("Invalid URL");
       }
 
-      document.getElementById("login").style.display =
-        "none";
-
-      document.getElementById("admin").style.display =
-        "none";
-
-      document.getElementById("viewer").style.display =
-        "block";
-
-
-      const link =
-        document.getElementById("viewLink");
-
-      link.href = url.href;
-
-      link.textContent = url.href;
-
-    } catch {
-
+    } catch (error) {
+      alert("Please enter a valid URL starting with https:// or http://");
       return;
-
     }
 
-    return;
+    // INTERNAL VERIFICATION URL FOR QR CODE
+    const verificationURL = new URL(window.location.href);
+    verificationURL.search = "";
+    verificationURL.searchParams.set("url", url.href);
 
+    // CLEAR PREVIOUS QR
+    document.getElementById("qrcode").innerHTML = "";
+
+    // GENERATE QR
+    new QRCode(document.getElementById("qrcode"), {
+      text: verificationURL.href,
+      width: 220,
+      height: 220,
+      colorDark: "#000000",
+      colorLight: "#ffffff",
+      correctLevel: QRCode.CorrectLevel.H
+    });
+
+    // SHOW ONLY ORIGINAL CUSTOM ADDRESS
+    document.getElementById("generatedLink").textContent =
+      getDisplayAddress(url);
+
+    document.getElementById("qrResult").style.display = "block";
   }
 
+  // COPY CUSTOM ADDRESS
+  function copyCustomAddress() {
+    const address = document.getElementById("generatedLink").textContent;
 
-  // ADMIN PAGE
-  if (
-    sessionStorage.getItem("adminLoggedIn") === "yes"
-  ) {
-
-    showAdmin();
-
+    navigator.clipboard.writeText(address)
+      .then(() => {
+        alert("Custom address copied successfully!");
+      })
+      .catch(() => {
+        alert("Unable to copy. Please copy the address manually.");
+      });
   }
 
-}
+  // PUBLIC VERIFICATION PAGE
+  function showVerification() {
+    const params = new URLSearchParams(window.location.search);
+    const documentURL = params.get("url");
 
+    if (!documentURL) {
+      return false;
+    }
 
-// START
-showVerification();
+    try {
+      const url = new URL(documentURL);
+
+      if (url.protocol !== "https:" && url.protocol !== "http:") {
+        throw new Error("Invalid URL");
+      }
+
+      document.getElementById("loginCard").style.display = "none";
+      document.getElementById("adminDashboard").style.display = "none";
+
+      const viewLink = document.getElementById("viewLink");
+
+      viewLink.href = url.href;
+      viewLink.textContent = getDisplayAddress(url);
+
+      document.getElementById("verificationPage").style.display = "block";
+
+      return true;
+
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // PAGE INITIALIZATION
+  window.onload = function() {
+
+    // IF QR VERIFICATION LINK
+    if (showVerification()) {
+      return;
+    }
+
+    // OTHERWISE CHECK ADMIN SESSION
+    if (sessionStorage.getItem("adminLoggedIn") === "true") {
+      showAdmin();
+    }
+
+  };
 
 </script>
 
