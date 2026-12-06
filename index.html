@@ -98,8 +98,7 @@
     }
 
     #adminDashboard,
-    #qrResult,
-    #verificationPage {
+    #qrResult {
       display: none;
     }
 
@@ -131,21 +130,6 @@
       margin-top: 20px;
     }
 
-    #verificationPage {
-      background: white;
-      padding: 30px;
-      border-radius: 12px;
-      text-align: center;
-      box-shadow: 0 5px 25px rgba(0,0,0,0.08);
-    }
-
-    #viewLink {
-      color: #2457a7;
-      font-size: 17px;
-      text-decoration: underline;
-      word-break: break-all;
-    }
-
     .error {
       color: #d9534f;
       font-size: 14px;
@@ -166,6 +150,7 @@
 
   <!-- ADMIN LOGIN -->
   <div class="card" id="loginCard">
+
     <h2>Admin Login</h2>
     <p class="subtitle">Document Verification System</p>
 
@@ -178,10 +163,13 @@
     <button onclick="loginAdmin()">Login</button>
 
     <p class="error" id="loginError"></p>
+
   </div>
+
 
   <!-- ADMIN DASHBOARD -->
   <div class="card" id="adminDashboard">
+
     <h2>Document Verification</h2>
     <p class="subtitle">Create Your Verification QR Code</p>
 
@@ -193,6 +181,8 @@
 
     <button onclick="generateQR()">Generate QR Code</button>
 
+
+    <!-- QR RESULT -->
     <div id="qrResult">
 
       <p class="section-label">Your QR Code</p>
@@ -203,162 +193,175 @@
 
       <div class="custom-address" id="generatedLink"></div>
 
-      <button class="secondary-btn" onclick="copyCustomAddress()">
+      <button
+        class="secondary-btn"
+        onclick="copyCustomAddress()"
+      >
         Copy Custom Address
       </button>
 
     </div>
 
-    <button class="logout-btn" onclick="logoutAdmin()">Logout</button>
-  </div>
+    <button class="logout-btn" onclick="logoutAdmin()">
+      Logout
+    </button>
 
-  <!-- PUBLIC VERIFICATION PAGE -->
-  <div id="verificationPage">
-    <a id="viewLink" target="_blank" rel="noopener noreferrer"></a>
   </div>
 
 </div>
 
+
 <script>
 
+  // ADMIN PASSWORD
   const ADMIN_PASSWORD = "Savirne";
+
 
   // ADMIN LOGIN
   function loginAdmin() {
+
     const password = document.getElementById("password").value;
 
     if (password === ADMIN_PASSWORD) {
+
       sessionStorage.setItem("adminLoggedIn", "true");
+
       showAdmin();
+
     } else {
+
       document.getElementById("loginError").textContent =
         "Incorrect password. Please try again.";
+
     }
+
   }
+
 
   // SHOW ADMIN DASHBOARD
   function showAdmin() {
+
     document.getElementById("loginCard").style.display = "none";
-    document.getElementById("verificationPage").style.display = "none";
+
     document.getElementById("adminDashboard").style.display = "block";
+
   }
+
 
   // LOGOUT
   function logoutAdmin() {
+
     sessionStorage.removeItem("adminLoggedIn");
+
     location.reload();
+
   }
 
-  // DISPLAY ADDRESS WITHOUT HTTPS
+
+  // DISPLAY CUSTOM ADDRESS WITHOUT HTTPS
   function getDisplayAddress(url) {
+
     return url.host + url.pathname + url.search + url.hash;
+
   }
+
 
   // GENERATE QR CODE
   function generateQR() {
+
     const input = document.getElementById("documentUrl").value.trim();
 
     if (!input) {
+
       alert("Please enter a document URL.");
+
       return;
+
     }
 
     let url;
 
     try {
+
       url = new URL(input);
 
       if (url.protocol !== "https:" && url.protocol !== "http:") {
+
         throw new Error("Invalid URL");
+
       }
 
     } catch (error) {
+
       alert("Please enter a valid URL starting with https:// or http://");
+
       return;
+
     }
 
-    // INTERNAL VERIFICATION URL FOR QR CODE
-    const verificationURL = new URL(window.location.href);
-    verificationURL.search = "";
-    verificationURL.searchParams.set("url", url.href);
 
-    // CLEAR PREVIOUS QR
+    // CLEAR PREVIOUS QR CODE
     document.getElementById("qrcode").innerHTML = "";
 
-    // GENERATE QR
+
+    // QR CODE DIRECTLY OPENS ORIGINAL CUSTOM URL
     new QRCode(document.getElementById("qrcode"), {
-      text: verificationURL.href,
+
+      text: url.href,
+
       width: 220,
+
       height: 220,
+
       colorDark: "#000000",
+
       colorLight: "#ffffff",
+
       correctLevel: QRCode.CorrectLevel.H
+
     });
 
-    // SHOW ONLY ORIGINAL CUSTOM ADDRESS
+
+    // DISPLAY ORIGINAL CUSTOM ADDRESS
     document.getElementById("generatedLink").textContent =
       getDisplayAddress(url);
 
+
+    // SHOW QR RESULT
     document.getElementById("qrResult").style.display = "block";
+
   }
+
 
   // COPY CUSTOM ADDRESS
   function copyCustomAddress() {
+
     const address = document.getElementById("generatedLink").textContent;
 
     navigator.clipboard.writeText(address)
+
       .then(() => {
+
         alert("Custom address copied successfully!");
+
       })
+
       .catch(() => {
+
         alert("Unable to copy. Please copy the address manually.");
+
       });
+
   }
 
-  // PUBLIC VERIFICATION PAGE
-  function showVerification() {
-    const params = new URLSearchParams(window.location.search);
-    const documentURL = params.get("url");
-
-    if (!documentURL) {
-      return false;
-    }
-
-    try {
-      const url = new URL(documentURL);
-
-      if (url.protocol !== "https:" && url.protocol !== "http:") {
-        throw new Error("Invalid URL");
-      }
-
-      document.getElementById("loginCard").style.display = "none";
-      document.getElementById("adminDashboard").style.display = "none";
-
-      const viewLink = document.getElementById("viewLink");
-
-      viewLink.href = url.href;
-      viewLink.textContent = getDisplayAddress(url);
-
-      document.getElementById("verificationPage").style.display = "block";
-
-      return true;
-
-    } catch (error) {
-      return false;
-    }
-  }
 
   // PAGE INITIALIZATION
   window.onload = function() {
 
-    // IF QR VERIFICATION LINK
-    if (showVerification()) {
-      return;
-    }
-
-    // OTHERWISE CHECK ADMIN SESSION
     if (sessionStorage.getItem("adminLoggedIn") === "true") {
+
       showAdmin();
+
     }
 
   };
