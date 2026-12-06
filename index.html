@@ -65,6 +65,11 @@
       border-color: #2457a7;
     }
 
+    input[type="file"] {
+      background: #f8faff;
+      cursor: pointer;
+    }
+
     button {
       width: 100%;
       padding: 14px;
@@ -79,6 +84,11 @@
 
     button:hover {
       background: #17427f;
+    }
+
+    button:disabled {
+      background: #8799b5;
+      cursor: not-allowed;
     }
 
     .secondary-btn {
@@ -122,20 +132,43 @@
       margin-top: 15px;
       word-break: break-all;
       color: #17427f;
-      font-size: 15px;
+      font-size: 14px;
       font-weight: bold;
+      text-align: left;
     }
 
     .section-label {
       color: #555;
       font-size: 14px;
       margin-top: 20px;
+      margin-bottom: 8px;
     }
 
     .error {
       color: #d9534f;
       font-size: 14px;
       margin-top: 12px;
+    }
+
+    .success {
+      color: #16804a;
+      font-size: 14px;
+      margin-top: 12px;
+    }
+
+    .file-note {
+      color: #777;
+      font-size: 12px;
+      margin: -5px 0 15px;
+      text-align: left;
+    }
+
+    .document-link {
+      display: block;
+      margin-top: 12px;
+      color: #2457a7;
+      font-size: 14px;
+      word-break: break-all;
     }
 
     @media (max-width: 480px) {
@@ -175,17 +208,25 @@
 
     <h2>Document Verification</h2>
 
-    <p class="subtitle">Create Your Verification QR Code</p>
+    <p class="subtitle">Upload Your Document & Generate QR Code</p>
+
+    <p class="section-label">Select Image or PDF</p>
 
     <input
-      type="url"
-      id="documentUrl"
-      placeholder="Enter Custom Document URL"
+      type="file"
+      id="documentFile"
+      accept="image/*,application/pdf"
     >
 
-    <button onclick="generateQR()">
-      Generate QR Code
+    <p class="file-note">
+      Supported formats: Images and PDF files
+    </p>
+
+    <button id="uploadButton" onclick="uploadAndGenerateQR()">
+      Upload & Generate QR
     </button>
+
+    <p id="uploadStatus"></p>
 
 
     <!-- QR RESULT -->
@@ -195,15 +236,25 @@
 
       <div id="qrcode"></div>
 
-      <p class="section-label">Custom Verification Address</p>
+      <p class="section-label">Uploaded Document URL</p>
 
       <div class="custom-address" id="generatedLink"></div>
 
+      <a
+        id="openDocument"
+        class="document-link"
+        href="#"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Open Uploaded Document
+      </a>
+
       <button
         class="secondary-btn"
-        onclick="copyCustomAddress()"
+        onclick="copyDocumentURL()"
       >
-        Copy Custom Address
+        Copy Document URL
       </button>
 
     </div>
@@ -217,14 +268,23 @@
 </div>
 
 
-<!-- JAVASCRIPT START -->
 <script>
 
-  // ADMIN PASSWORD
+  // =====================================
+  // CONFIGURATION
+  // =====================================
+
   const ADMIN_PASSWORD = "Savirne";
 
+  const CLOUDINARY_CLOUD_NAME = "lpvv6gyc";
 
+  const CLOUDINARY_UPLOAD_PRESET = "document_upload";
+
+
+  // =====================================
   // ADMIN LOGIN
+  // =====================================
+
   function loginAdmin() {
 
     const password = document.getElementById("password").value;
@@ -245,7 +305,10 @@
   }
 
 
+  // =====================================
   // SHOW ADMIN DASHBOARD
+  // =====================================
+
   function showAdmin() {
 
     document.getElementById("loginCard").style.display = "none";
@@ -255,7 +318,10 @@
   }
 
 
+  // =====================================
   // LOGOUT
+  // =====================================
+
   function logoutAdmin() {
 
     sessionStorage.removeItem("adminLoggedIn");
@@ -265,59 +331,137 @@
   }
 
 
-  // DISPLAY CUSTOM ADDRESS
-  function getDisplayAddress(url) {
+  // =====================================
+  // UPLOAD FILE TO CLOUDINARY
+  // =====================================
 
-    return url.host + url.pathname + url.search + url.hash;
+  async function uploadAndGenerateQR() {
+
+    const fileInput = document.getElementById("documentFile");
+
+    const uploadButton = document.getElementById("uploadButton");
+
+    const status = document.getElementById("uploadStatus");
+
+    const file = fileInput.files[0];
+
+    if (!file) {
+
+      status.className = "error";
+
+      status.textContent = "Please select an image or PDF file.";
+
+      return;
+
+    }
+
+    const isImage = file.type.startsWith("image/");
+
+    const isPDF = file.type === "application/pdf";
+
+    if (!isImage && !isPDF) {
+
+      status.className = "error";
+
+      status.textContent = "Only image and PDF files are allowed.";
+
+      return;
+
+    }
+
+    uploadButton.disabled = true;
+
+    uploadButton.textContent = "Uploading...";
+
+    status.className = "";
+
+    status.textContent = "Please wait. Uploading your document...";
+
+    document.getElementById("qrResult").style.display = "none";
+
+    document.getElementById("qrcode").innerHTML = "";
+
+    try {
+
+      const uploadURL =
+        `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/auto/upload`;
+
+      const formData = new FormData();
+
+      formData.append("file", file);
+
+      formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+
+      const response = await fetch(uploadURL, {
+
+        method: "POST",
+
+        body: formData
+
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+
+        throw new Error(
+          result.error?.message || "Cloudinary upload failed."
+        );
+
+      }
+
+      if (!result.secure_url) {
+
+        throw new Error("Cloudinary did not return a document URL.");
+
+      }
+
+      // DIRECT CLOUDINARY DOCUMENT URL
+      const documentURL = result.secure_url;
+
+      // GENERATE QR CODE
+      generateDocumentQR(documentURL);
+
+      status.className = "success";
+
+      status.textContent = "Document uploaded successfully! QR Code generated.";
+
+    } catch (error) {
+
+      status.className = "error";
+
+      status.textContent = "Upload failed: " + error.message;
+
+    } finally {
+
+      uploadButton.disabled = false;
+
+      uploadButton.textContent = "Upload & Generate QR";
+
+    }
 
   }
 
 
+  // =====================================
   // GENERATE QR CODE
-  function generateQR() {
+  // =====================================
 
-    const input = document.getElementById("documentUrl").value.trim();
+  function generateDocumentQR(documentURL) {
 
-    if (!input) {
+    const qrContainer = document.getElementById("qrcode");
 
-      alert("Please enter a document URL.");
+    qrContainer.innerHTML = "";
 
-      return;
+    if (typeof QRCode === "undefined") {
 
-    }
-
-    let url;
-
-    try {
-
-      url = new URL(input);
-
-      if (url.protocol !== "https:" && url.protocol !== "http:") {
-
-        throw new Error("Invalid URL");
-
-      }
-
-    } catch (error) {
-
-      alert("Please enter a valid URL starting with https:// or http://");
-
-      return;
+      throw new Error("QR Code library could not load. Refresh the page.");
 
     }
 
+    new QRCode(qrContainer, {
 
-    // CLEAR PREVIOUS QR CODE
-    document.getElementById("qrcode").innerHTML = "";
-
-
-    // IMPORTANT:
-    // QR CODE DIRECTLY OPENS YOUR ORIGINAL CUSTOM URL
-    // NO GITHUB VERIFICATION URL IS USED HERE
-
-    new QRCode(document.getElementById("qrcode"), {
-
-      text: url.href,
+      text: documentURL,
 
       width: 220,
 
@@ -331,41 +475,59 @@
 
     });
 
-
-    // SHOW ORIGINAL CUSTOM ADDRESS
+    // DISPLAY ORIGINAL CLOUDINARY URL
     document.getElementById("generatedLink").textContent =
-      getDisplayAddress(url);
+      documentURL;
 
+    // OPEN DOCUMENT LINK
+    document.getElementById("openDocument").href =
+      documentURL;
 
-    // SHOW QR RESULT
+    // SAVE URL FOR COPY BUTTON
+    document.getElementById("generatedLink").dataset.url =
+      documentURL;
+
     document.getElementById("qrResult").style.display = "block";
 
   }
 
 
-  // COPY CUSTOM ADDRESS
-  function copyCustomAddress() {
+  // =====================================
+  // COPY DOCUMENT URL
+  // =====================================
 
-    const address = document.getElementById("generatedLink").textContent;
+  async function copyDocumentURL() {
 
-    navigator.clipboard.writeText(address)
+    const address =
+      document.getElementById("generatedLink").dataset.url;
 
-      .then(() => {
+    if (!address) {
 
-        alert("Custom address copied successfully!");
+      alert("No document URL available.");
 
-      })
+      return;
 
-      .catch(() => {
+    }
 
-        alert("Unable to copy. Please copy the address manually.");
+    try {
 
-      });
+      await navigator.clipboard.writeText(address);
+
+      alert("Document URL copied successfully!");
+
+    } catch (error) {
+
+      alert("Unable to copy. Please copy the URL manually.");
+
+    }
 
   }
 
 
+  // =====================================
   // PAGE INITIALIZATION
+  // =====================================
+
   window.onload = function() {
 
     if (sessionStorage.getItem("adminLoggedIn") === "true") {
@@ -377,7 +539,6 @@
   };
 
 </script>
-<!-- JAVASCRIPT END -->
 
 </body>
 </html>
