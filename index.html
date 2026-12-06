@@ -1,0 +1,282 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Document Verification System</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f3f6fb;
+  color: #202b3c;
+}
+
+.container {
+  max-width: 650px;
+  margin: 45px auto;
+  padding: 25px;
+}
+
+.card {
+  background: white;
+  padding: 30px;
+  border-radius: 14px;
+  box-shadow: 0 5px 25px rgba(0,0,0,0.07);
+}
+
+h1 {
+  text-align: center;
+  color: #173c72;
+}
+
+.subtitle {
+  text-align: center;
+  color: #68758a;
+  margin-bottom: 30px;
+}
+
+label {
+  display: block;
+  font-weight: bold;
+  margin: 18px 0 8px;
+}
+
+input, textarea {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #ccd5e1;
+  border-radius: 7px;
+  font-size: 15px;
+}
+
+textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 20px;
+  background: #174b91;
+  color: white;
+  border: none;
+  border-radius: 7px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #10366b;
+}
+
+#result {
+  display: none;
+  text-align: center;
+  margin-top: 25px;
+  padding: 20px;
+  background: #f5f8fc;
+  border-radius: 10px;
+}
+
+#qrcode {
+  display: flex;
+  justify-content: center;
+  margin: 20px 0;
+}
+
+#generatedLink {
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+
+.verify-title {
+  text-align: center;
+  color: #173c72;
+  font-size: 27px;
+}
+
+.verify-message {
+  text-align: center;
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+
+.view-button {
+  display: block;
+  text-decoration: none;
+  text-align: center;
+  padding: 15px;
+  background: #174b91;
+  color: white;
+  border-radius: 7px;
+  margin-top: 25px;
+  font-weight: bold;
+}
+
+.footer {
+  text-align: center;
+  margin-top: 25px;
+  color: #8792a2;
+  font-size: 12px;
+}
+
+.error {
+  color: #c62828;
+  margin-top: 12px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <div class="card" id="admin">
+
+    <h1>Document Verification</h1>
+    <p class="subtitle">Create Your Custom Verification QR Code</p>
+
+    <label>Verification Title</label>
+    <input id="title" placeholder="Example: Document Verification">
+
+    <label>Custom Verification Message</label>
+    <textarea id="message" placeholder="Write your own verification message here..."></textarea>
+
+    <label>Document URL (Image or PDF)</label>
+    <input id="fileUrl" type="url" placeholder="Paste your uploaded document link">
+
+    <label>Button Text</label>
+    <input id="buttonText" placeholder="Example: Click Here to View Document">
+
+    <button onclick="generateQR()">Generate QR Code</button>
+
+    <p class="error" id="error"></p>
+
+    <div id="result">
+      <h3>Your QR Code</h3>
+      <div id="qrcode"></div>
+      <p>Scan this QR code to verify your document.</p>
+
+      <p><b>Verification Link:</b></p>
+      <p id="generatedLink"></p>
+
+      <button onclick="copyLink()">Copy Verification Link</button>
+    </div>
+
+  </div>
+
+  <div class="card" id="viewer" style="display:none;">
+    <h1 class="verify-title" id="viewTitle"></h1>
+    <p class="verify-message" id="viewMessage"></p>
+    <a class="view-button" id="viewButton" target="_blank"
+       rel="noopener noreferrer">View Document</a>
+    <p class="footer">Document Verification System</p>
+  </div>
+
+</div>
+
+<script>
+function generateQR() {
+  const title = document.getElementById("title").value.trim();
+  const message = document.getElementById("message").value.trim();
+  const fileUrl = document.getElementById("fileUrl").value.trim();
+  const buttonText = document.getElementById("buttonText").value.trim();
+  const error = document.getElementById("error");
+
+  error.textContent = "";
+
+  if (!title || !message || !fileUrl || !buttonText) {
+    error.textContent = "Please fill in all fields.";
+    return;
+  }
+
+  let documentURL;
+
+  try {
+    documentURL = new URL(fileUrl);
+    if (!["http:", "https:"].includes(documentURL.protocol)) {
+      throw new Error("Invalid URL");
+    }
+  } catch {
+    error.textContent = "Please enter a valid document URL.";
+    return;
+  }
+
+  const verificationURL = new URL(window.location.href);
+  verificationURL.search = "";
+
+  verificationURL.searchParams.set("title", title);
+  verificationURL.searchParams.set("message", message);
+  verificationURL.searchParams.set("file", documentURL.href);
+  verificationURL.searchParams.set("button", buttonText);
+
+  document.getElementById("result").style.display = "block";
+  document.getElementById("generatedLink").textContent =
+    verificationURL.href;
+
+  const qr = document.getElementById("qrcode");
+  qr.innerHTML = "";
+
+  new QRCode(qr, {
+    text: verificationURL.href,
+    width: 200,
+    height: 200,
+    correctLevel: QRCode.CorrectLevel.H
+  });
+}
+
+function copyLink() {
+  const link = document.getElementById("generatedLink").textContent;
+
+  navigator.clipboard.writeText(link).then(() => {
+    alert("Verification link copied!");
+  }).catch(() => {
+    alert("Please copy the link manually.");
+  });
+}
+
+function showVerification() {
+  const params = new URLSearchParams(window.location.search);
+
+  const title = params.get("title");
+  const message = params.get("message");
+  const file = params.get("file");
+  const button = params.get("button");
+
+  if (!title || !message || !file || !button) return;
+
+  try {
+    const documentURL = new URL(file);
+
+    if (!["http:", "https:"].includes(documentURL.protocol)) return;
+
+    document.getElementById("admin").style.display = "none";
+    document.getElementById("viewer").style.display = "block";
+
+    document.getElementById("viewTitle").textContent = title;
+    document.getElementById("viewMessage").textContent = message;
+
+    const link = document.getElementById("viewButton");
+    link.href = documentURL.href;
+    link.textContent = button;
+
+  } catch {
+    return;
+  }
+}
+
+showVerification();
+</script>
+
+</body>
+</html>
