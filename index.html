@@ -4,8 +4,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
   <title>Document Verification System</title>
 
+  <!-- QR Code Library -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
   <style>
@@ -152,6 +154,7 @@
   <div class="card" id="loginCard">
 
     <h2>Admin Login</h2>
+
     <p class="subtitle">Document Verification System</p>
 
     <input
@@ -171,6 +174,7 @@
   <div class="card" id="adminDashboard">
 
     <h2>Document Verification</h2>
+
     <p class="subtitle">Create Your Verification QR Code</p>
 
     <input
@@ -179,7 +183,9 @@
       placeholder="Enter Custom Document URL"
     >
 
-    <button onclick="generateQR()">Generate QR Code</button>
+    <button onclick="generateQR()">
+      Generate QR Code
+    </button>
 
 
     <!-- QR RESULT -->
@@ -211,6 +217,7 @@
 </div>
 
 
+<!-- JAVASCRIPT START -->
 <script>
 
   // ADMIN PASSWORD
@@ -258,7 +265,7 @@
   }
 
 
-  // DISPLAY CUSTOM ADDRESS WITHOUT HTTPS
+  // DISPLAY CUSTOM ADDRESS
   function getDisplayAddress(url) {
 
     return url.host + url.pathname + url.search + url.hash;
@@ -304,7 +311,10 @@
     document.getElementById("qrcode").innerHTML = "";
 
 
-    // QR CODE DIRECTLY OPENS ORIGINAL CUSTOM URL
+    // IMPORTANT:
+    // QR CODE DIRECTLY OPENS YOUR ORIGINAL CUSTOM URL
+    // NO GITHUB VERIFICATION URL IS USED HERE
+
     new QRCode(document.getElementById("qrcode"), {
 
       text: url.href,
@@ -322,7 +332,7 @@
     });
 
 
-    // DISPLAY ORIGINAL CUSTOM ADDRESS
+    // SHOW ORIGINAL CUSTOM ADDRESS
     document.getElementById("generatedLink").textContent =
       getDisplayAddress(url);
 
@@ -367,6 +377,7 @@
   };
 
 </script>
+<!-- JAVASCRIPT END -->
 
 </body>
 </html>
